@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cumulonimbus12.github.io/seimu-katsudouhi/sitemap.xml
