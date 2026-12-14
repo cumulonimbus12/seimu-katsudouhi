@@ -1,0 +1,37 @@
+# 外部リンク（市の原本PDFなど）が切れていないかを確かめる。
+# 相手のサイトの都合で一時的に落ちることがあるので、他のチェックとは分けている。
+# 赤くなってもマージはできる。中身を見て、本当に切れていれば直す。
+name: リンク切れチェック
+
+on:
+  pull_request:
+    paths:
+      - "**.html"
+      - "**/data.json"
+      - ".github/scripts/check_links.py"
+      - ".github/workflows/link-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "**/data.json"
+  schedule:
+    - cron: "0 0 * * 1" # 毎週月曜 9:00（日本時間）。市がPDFを差し替えたときに気づけるように
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: 外部リンク
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: リンクを確かめる
+        run: python3 .github/scripts/check_links.py
