@@ -1,0 +1,41 @@
+# PR を出したとき・main に入ったときに、サイトの中身を自動で確かめる。
+name: サイトのチェック
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data-json:
+    name: data.json の形式
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5.0.0
+      - name: data.json を確かめる
+        run: python3 .github/scripts/check_data.py
+
+  html-js:
+    name: HTML と JavaScript の構文
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5.0.0
+      - uses: actions/setup-node@v5.0.0
+        with:
+          node-version: "24"
+      - name: HTML を確かめる（html-validate）
+        run: |
+          mapfile -t files < <(git ls-files '*.html')
+          npx --yes html-validate@11.29.0 --config .github/htmlvalidate.json "${files[@]}"
+      - name: JavaScript を確かめる（HTML 内の <script> を含む）
+        run: node --experimental-vm-modules --no-warnings .github/scripts/check-js.mjs
