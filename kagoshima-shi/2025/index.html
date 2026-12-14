@@ -71,12 +71,80 @@ footer{margin-top:48px;padding:20px 18px 40px;border-top:1px solid var(--line);f
 <p>個人の名前（職員や個人の支払先）と電話番号は載せていません。支払先は、法人・お店・公的機関であることを確かめたものだけを載せています。誤りに気づいたら、<a href="https://forms.gle/dZVn4WR4VqtoprUu8" rel="noopener">お知らせフォーム</a>からお知らせください。確かめて直し、直した内容はこのページに記録します。</p>
 <p class="note">このページは、見に来た人の数と、どの検索語から来たかを知るためにGoogleアナリティクス（クッキーを使います）を使っています。個人を特定する情報は集めていません。</p>
 </main>
-<footer>出典：<a href="https://www.city.kagoshima.lg.jp/gikai/gksoumu/shigikai/koho/seimukatsudouhi/7nendo.html" rel="noopener">鹿児島市議会「令和7年度収支報告書等」</a>。原本のPDFは市のページの各会派の欄にあり、この一覧の「原本の場所」は、その資料名（例：公明党4）とPDFの何ページ目かを示します。この一覧は個人が作成した試作版で、鹿児島市議会の公式のものではありません。</footer>
+<footer>出典：<a href="https://www.city.kagoshima.lg.jp/gikai/gksoumu/shigikai/koho/seimukatsudouhi/7nendo.html" rel="noopener">鹿児島市議会「令和7年度収支報告書等」</a>。原本のPDFは市のページの各会派の欄にあり、この一覧の「原本の場所」は、その資料名（例：公明党4）とPDFの何ページ目かを示し、確認済みの原本には直接リンクしています。この一覧は個人が作成した試作版で、鹿児島市議会の公式のものではありません。</footer>
 <script>
 {
 const yen=n=>n==null?'—':n.toLocaleString('ja-JP')+'円';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D=[],view=[],page=0,SRC='';const PER=100;
+// 令和7年度の市公式・会派別ページのリンクを確認したPDFだけを登録する。
+// 公式の「参政党1」等は、データ内では「参政党かごしま1」等。
+const PDF_BASE = 'https://www.city.kagoshima.lg.jp/gikai/gksoumu/shigikai/koho/seimukatsudouhi/7nendo/documents/';
+const PDF_FILES = new Map(Object.entries({
+  "自民党市議団1": "jimin07-1.pdf",
+  "自民党市議団2": "jimin07-2.pdf",
+  "自民党市議団3": "jimin07-3.pdf",
+  "自民党市議団4": "jimin07-4.pdf",
+  "自民党市議団5": "jimin07-5.pdf",
+  "自民党市議団6": "jimin07-6.pdf",
+  "立憲社民1": "rikkensyamin07-1.pdf",
+  "立憲社民2": "rikkensyamin07-2.pdf",
+  "立憲社民3": "rikkensyamin07-3.pdf",
+  "立憲社民4": "rikkensyamin07-4.pdf",
+  "立憲社民5": "rikkensyamin07-5.pdf",
+  "立憲社民6": "rikkensyamin07-6.pdf",
+  "公明党1": "koumei07-1.pdf",
+  "公明党2": "koumei07-2.pdf",
+  "公明党3": "koumei07-3.pdf",
+  "公明党4": "koumei07-4.pdf",
+  "公明党5": "koumei07-5.pdf",
+  "公明党6": "koumei07-6.pdf",
+  "公明党7": "koumei07-7.pdf",
+  "市民連合1": "siminrengou07-1.pdf",
+  "市民連合2": "siminrengou07-2.pdf",
+  "市民連合3": "siminrengou07-3.pdf",
+  "市民連合4": "siminrengou07-4.pdf",
+  "市民連合5": "siminrengou07-5.pdf",
+  "市民連合6": "siminrengou07-6.pdf",
+  "日本共産党1": "kyousan07-1.pdf",
+  "日本共産党2": "kyousan07-2.pdf",
+  "日本共産党3": "kyousan07-3.pdf",
+  "日本共産党4": "kyousan07-4.pdf",
+  "日本共産党5": "kyousan07-5.pdf",
+  "日本共産党6": "kyousan07-6.pdf",
+  "日本共産党7": "kyousan07-7.pdf",
+  "日本共産党8": "kyousan07-8.pdf",
+  "にじとみどり1": "nijitomidori07-1.pdf",
+  "にじとみどり2": "nijitomidori07-2.pdf",
+  "にじとみどり3": "nijitomidori07-3.pdf",
+  "にじとみどり4": "nijitomidori07-4.pdf",
+  "にじとみどり5": "nijitomidori07-5.pdf",
+  "にじとみどり6": "nijitomidori07-6.pdf",
+  "参政党かごしま1": "sanseitou07-1.pdf",
+  "参政党かごしま2": "sanseitou07-2.pdf",
+  "参政党かごしま3": "sanseitou07-3.pdf",
+  "参政党かごしま4": "sanseitou07-4.pdf",
+  "参政党かごしま5": "sanseitou07-5.pdf",
+  "参政党かごしま6": "sanseitou07-6.pdf",
+  "日本維新の会1": "nihonishinnokai07-1.pdf",
+  "日本維新の会2": "nihonishinnokai07-2.pdf",
+  "日本維新の会3": "nihonishinnokai07-3.pdf",
+  "一志会1": "isshikai07-1.pdf",
+  "一志会2": "isshikai07-2.pdf",
+  "一志会3": "isshikai07-3.pdf",
+  "薩摩祐誠会1": "satumayuuseikai07-1.pdf",
+  "薩摩祐誠会2": "satumayuuseikai07-2.pdf",
+  "薩摩祐誠会3": "satumayuuseikai07-3.pdf",
+  "薩摩祐誠会4": "satumayuuseikai07-4.pdf"
+}));
+function sourceLink(src){
+  const file = PDF_FILES.get(src?.label), p = src?.p;
+  if(file && Number.isSafeInteger(p) && p > 0){
+    const href = PDF_BASE + file + '#page=' + p;
+    return '<a href="'+esc(href)+'" rel="noopener">原本PDFの'+p+'ページ目を開く</a>';
+  }
+  return '<a href="'+esc(SRC)+'" rel="noopener">市の資料一覧</a>から';
+}
 const $=id=>document.getElementById(id);
 function sum(by){const m=new Map();for(const r of D){m.set(r[by],(m.get(r[by])||0)+(r.amount||0))}return[...m].sort((a,b)=>b[1]-a[1])}
 function bars(el,list,cls){const mx=Math.max(...list.map(x=>x[1]));el.innerHTML=list.map(([k,v])=>`<div class="bar ${cls}"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><em>${yen(v)}</em></div>`).join('')}
@@ -85,7 +153,7 @@ function apply(){const p=$('fParty').value,i=$('fItem').value,t=$('fTag').value,
 view=D.filter(r=>(!p||r.party===p)&&(!i||r.item===i)&&(!t||r.tags.includes(t))&&(!q||(r.payee+r.content+r.members).includes(q)));page=0;render()}
 function render(){const tot=view.reduce((s,r)=>s+(r.amount||0),0);$('count').textContent=view.length?`${view.length.toLocaleString()}行・計${yen(tot)}（当サイトの書き起こし）`:'当てはまる行がありません。条件をゆるめてください。';
 const rows=view.slice(page*PER,page*PER+PER);
-$('tbl').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(r.party)}</td><td>${esc(r.item)}<br><span class="chk">${esc(r.kubun)}</span></td><td>${esc(r.date)}</td><td class="n">${yen(r.amount)}</td><td>${esc(r.payee)}</td><td>${esc(r.content)}${r.members?`<br><span class="chk">議員：${esc(r.members)}</span>`:''}</td><td>${r.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<div class="chk">${esc(r.check)}</div></td><td>「${esc(r.src.label)}」${r.src.p?'の'+esc(r.src.p)+'ページ目':''}<div class="chk"><a href="${esc(SRC)}" rel="noopener">市の資料一覧</a>から</div></td></tr>`).join('');
+$('tbl').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(r.party)}</td><td>${esc(r.item)}<br><span class="chk">${esc(r.kubun)}</span></td><td>${esc(r.date)}</td><td class="n">${yen(r.amount)}</td><td>${esc(r.payee)}</td><td>${esc(r.content)}${r.members?`<br><span class="chk">議員：${esc(r.members)}</span>`:''}</td><td>${r.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<div class="chk">${esc(r.check)}</div></td><td>「${esc(r.src.label)}」${r.src.p?'の'+esc(r.src.p)+'ページ目':''}<div class="chk">${sourceLink(r.src)}</div></td></tr>`).join('');
 const n=Math.max(1,Math.ceil(view.length/PER));$('pg').textContent=`${page+1} / ${n}`;$('prev').disabled=page===0;$('next').disabled=page>=n-1}
 $('count').textContent='データを読み込んでいます…';
 fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d.records;const P=d.parties;SRC=d.source;
